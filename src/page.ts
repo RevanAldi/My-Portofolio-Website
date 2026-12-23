@@ -43,7 +43,9 @@ function header(c: Content) {
   <a href="#isi-utama" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-30 focus:bg-ink focus:px-4 focus:py-3 focus:text-white">Skip to content</a>
   <header data-header class="pointer-events-none sticky top-0 z-20 h-16 sm:h-18">
     <div class="navbar pointer-events-auto">
-      <a href="#beranda" class="inline-flex min-h-11 items-center font-serif text-[1.75rem] leading-none">${esc(c.name)}</a>
+      <a href="#beranda" aria-label="${esc(c.name)}, back to top" class="inline-flex min-h-11 min-w-11 items-center rounded-full">
+        <img src="/images/avatar.jpg" alt="" width="128" height="128" class="size-10 rounded-full object-cover ring-1 ring-rule transition-shadow duration-200 hover:ring-2 hover:ring-accent" />
+      </a>
       <button data-menu type="button" aria-expanded="false" aria-controls="nav"
         class="min-h-11 min-w-11 rounded-full border border-soft px-4 text-[0.95rem] font-medium hover:bg-fg hover:text-bg active:opacity-80 md:hidden">Menu</button>
       <nav id="nav" aria-label="Main"
