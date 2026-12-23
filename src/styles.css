@@ -1,0 +1,382 @@
+@import 'tailwindcss';
+
+/* Palet Minimalist Tech: nightfall ke hitam, putih keabuan, dan aksen indigo untuk detail kecil. */
+@theme {
+  --color-ink: #0a0c12;
+  --color-navy: #1f2240;
+  --color-grey: #8d97a8;
+  --color-paper: #f4f6f9;
+  --color-muted: #47526a;
+  --color-line: #d3d8e2;
+  --color-accent: #6366f1;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Warna aktif. Tiap permukaan kartu boleh menggantinya. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-soft: var(--soft);
+  --color-rule: var(--rule);
+  --color-card: var(--card);
+}
+
+:root {
+  --bg: var(--color-paper);
+  --fg: var(--color-ink);
+  --soft: var(--color-muted);
+  --rule: var(--color-line);
+  --card: #ffffff;
+  /* Gradasi nightfall ke hitam. Warna benda 3D di latar diatur di props.ts. */
+  --grad-from: #3b3f6b;
+  --grad-mid: #1f2240;
+  --grad-to: #0a0c12;
+}
+
+/* Permukaan kartu dengan pasangan warna teksnya sendiri */
+.on-white { --bg: var(--card); --fg: var(--color-ink); --soft: var(--color-muted); --rule: var(--color-line); }
+.on-paper { --bg: var(--color-paper); --fg: var(--color-ink); --soft: var(--color-muted); --rule: var(--color-line); }
+.on-grey { --bg: #a3acbb; --fg: var(--color-ink); --soft: #27324a; --rule: #a9ade0; }
+.on-navy { --bg: var(--color-navy); --fg: var(--color-paper); --soft: #c3c9d6; --rule: #3b3f6b; }
+
+/* Pilihan huruf Plus Jakarta Sans. Judulnya lebih lebar, jadi ukurannya disetel lewat tinggi huruf x. */
+:root[data-font='jakarta'] {
+  --font-serif: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+:root[data-font='jakarta'] .font-serif { font-size-adjust: 0.42; font-weight: 700; line-height: 1; letter-spacing: -0.025em; word-spacing: 0.08em; }
+
+:root[data-font='jakarta'] .bigname { font-weight: 700; letter-spacing: -0.04em; }
+
+@layer base {
+  html { scroll-padding-top: 4.5rem; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { background: var(--bg); color: var(--fg); }
+  a[href], button:not(:disabled) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+}
+
+@utility wrap {
+  width: 100%;
+  padding-inline: clamp(1.25rem, 5vw, 6rem);
+}
+
+/* Garis bawah yang bergeser dari kiri saat disentuh atau aktif */
+@utility link-line {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+  background: linear-gradient(var(--color-accent), var(--color-accent)) 0 calc(100% - 8px) / 0 2px no-repeat;
+  transition: background-size 0.35s var(--ease-soft);
+  &:hover, &:focus-visible, &[aria-current='true'] { background-size: 100% 2px; }
+  &:active { opacity: 0.65; }
+}
+
+/* Garis pemisah yang tergambar dari kiri */
+.rule { position: relative; }
+.rule::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--rule);
+  transform-origin: left;
+}
+
+/* Kata dan huruf di dalam bingkai, naik dari balik garis */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.w > span { display: inline-block; }
+
+/* Semua gerak hanya aktif bila JS jalan dan pengguna tidak membatasi gerak */
+.anim .reveal {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.9s var(--ease-soft), translate 0.9s var(--ease-soft);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.anim .reveal.is-in { opacity: 1; translate: 0 0; }
+
+.anim .rule::before { scale: 0 1; transition: scale 1.2s var(--ease-soft) calc(var(--i, 0) * 90ms); }
+.anim .rule.is-in::before { scale: 1 1; }
+
+.anim .split .w > span { translate: 0 105%; transition: translate 1s var(--ease-soft) calc(var(--i, 0) * 45ms); }
+.anim .split.is-in .w > span { translate: 0 0; }
+
+/* Kata menyala satu per satu mengikuti posisi gulir */
+.anim .lit .lw { opacity: 0.2; transition: opacity 0.4s; }
+.anim .lit .lw.on { opacity: 1; }
+
+/* Gradasi nightfall ke hitam untuk semua elemen berwarna. Saat disentuh kursor, gradasinya bergeser. */
+.night {
+  background: linear-gradient(135deg, var(--grad-from), var(--grad-mid) 55%, var(--grad-to)) 0 0 / 150% 150%;
+  color: var(--color-paper);
+}
+a.night:hover { background-position: 60% 60%; box-shadow: 0 0 0 3px var(--color-accent); }
+/* Nama besar memakai gradasi yang sama lewat hurufnya. Bantalan bawah menjaga huruf tidak terpotong. */
+.night-text .w > span, .night-text > [data-letter], span.night-text {
+  background: linear-gradient(160deg, var(--grad-from), var(--grad-to) 85%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+@media (forced-colors: active) {
+  .night-text .w > span, .night-text > [data-letter], span.night-text { background: none; color: CanvasText; }
+}
+/* Detail kecil beraksen. Indigonya sedikit lebih tua supaya angka putih di atasnya terbaca. */
+.accent { background: #585be0; color: #fff; }
+/* Latar kampus di kartu foto: hanya terang gelapnya yang dipakai, warnanya ikut nightfall di bawahnya. */
+.campus {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 88% 50%;
+  mix-blend-mode: luminosity;
+  opacity: 0.4;
+}
+/* Versi lebih gelap untuk kartu berisi teks, dan versi terang untuk kartu abu. */
+.night-deep { background: linear-gradient(135deg, var(--grad-from), #1a1c34 60%, var(--grad-to)); }
+.dusk { background: linear-gradient(135deg, #d3d5ef, #a9ade0); }
+
+/* Plus Jakarta Sans miring tebal (800). Lisensi OFL ada di folder fonts. */
+@font-face {
+  font-family: 'Judul';
+  src: url('./fonts/judul-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 800;
+  font-display: swap;
+}
+
+/* Judul beranda. Semua ukurannya mengikuti font-size, jadi bisa dipakai kecil maupun besar. */
+/* --huruf: jumlah huruf di baris terpanjang, supaya tulisan apa pun tetap muat di layar. */
+.hero-title { font-size: min(168vw / var(--huruf), 11.5rem); }
+@media (min-width: 64rem) { .hero-title { font-size: min(130vw / var(--huruf), 26svh, 19rem); } }
+.lockup {
+  display: grid;
+  justify-items: start;
+  font-family: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+.lockup-greeting { margin-bottom: 0.3em; font-size: max(1rem, 0.2em); font-weight: 400; letter-spacing: -0.01em; }
+/* Bantalan kiri kanan menjaga ujung huruf miring tidak terpotong oleh gradasi. */
+.lockup-line {
+  margin-left: -0.08em;
+  padding-inline: 0.1em;
+  font-family: 'Judul', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  color: transparent;
+  background: linear-gradient(180deg, #50559c 16%, #282b52 52%, var(--grad-to) 88%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  filter: drop-shadow(0 0 0.12em color-mix(in srgb, var(--color-accent) 22%, transparent));
+}
+@media (forced-colors: active) {
+  .lockup-line { background: none; color: CanvasText; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title .lockup { animation: hover-float 3.2s ease-in-out infinite alternate; }
+}
+/* Melayang tipis, naik turun saja. */
+@keyframes hover-float { from { transform: translateY(5px); } to { transform: translateY(-5px); } }
+/* Cahaya indigo lembut di balik tulisan. */
+.hero-glow {
+  position: absolute;
+  inset: 4% 8%;
+  /* Di layar lebar, cahayanya ikut bergeser ke kiri bersama tulisan. */
+  @media (min-width: 64rem) { inset: 0 28% 8% -6%; }
+  z-index: -2;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) 24%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* Navbar: penuh saat gulir ke atas, mengecil dan melayang saat gulir ke bawah */
+.navbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 6rem);
+  border: 1px solid transparent;
+  background: var(--bg);
+}
+[data-header][data-top] .navbar { background: transparent; }
+/* Melayang: hanya sedikit lebih sempit dari ukuran penuh. Isinya tetap sejajar dengan tepi halaman. */
+[data-header][data-compact] .navbar {
+  --gap: clamp(0.6rem, 2.5vw, 3rem);
+  max-width: calc(100% - 2 * var(--gap));
+  height: 3.75rem;
+  padding-inline: 1.25rem 0.5rem;
+  border-color: var(--rule);
+  border-radius: 1.875rem;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px -12px rgb(11 21 38 / 0.35);
+  translate: 0 0.75rem;
+}
+@media (min-width: 40rem) {
+  [data-header][data-compact] .navbar { padding-inline: max(1.5rem, calc(clamp(1.25rem, 5vw, 6rem) - var(--gap))); }
+}
+
+/* Garis penghubung */
+.thread-from { stop-color: var(--grad-from); }
+.thread-to { stop-color: var(--grad-to); }
+
+/* Kanvas benda 3D di belakang halaman */
+.props { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+
+/* Pilihan kelompok skill */
+.pick {
+  min-height: 2.75rem;
+  padding-inline: 1.15rem;
+  border: 1px solid var(--soft);
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.pick:hover { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.pick:active { opacity: 0.8; }
+.pick[aria-pressed='true'] { background: linear-gradient(135deg, var(--grad-from), var(--grad-mid) 60%, var(--grad-to)); border-color: transparent; color: var(--color-paper); }
+
+/* Panggung skill. Tanpa gerak, logo datar tersusun biasa. */
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; padding: 2rem 1.5rem; }
+.stage.live { position: relative; display: block; height: clamp(33rem, 64svh, 40rem); padding: 0; }
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  width: clamp(5.6rem, 11vw, 9.5rem);
+  font-size: clamp(0.8rem, 1.1vw, 1rem);
+  line-height: 1.25;
+  text-align: center;
+  transition: color 0.35s;
+}
+.chip-logo { width: auto; height: clamp(3.5rem, 6.6vw, 6rem); transition: opacity 0.35s; }
+.stage.three .chip-logo { visibility: hidden; }
+.chip-text { width: auto; padding: 0.7em 1.2em; border: 1px solid var(--soft); border-radius: 999px; }
+.chip.dim { color: var(--soft); }
+.chip.dim .chip-logo { opacity: 0.4; }
+.stage.live .chip { position: absolute; top: 0; left: 0; cursor: grab; user-select: none; touch-action: pan-y; will-change: transform; }
+.stage.live .chip.held { cursor: grabbing; z-index: 1; }
+.logo-canvas { position: absolute; bottom: 0; left: 0; width: 100%; height: clamp(33rem, 64svh, 40rem); pointer-events: none; }
+
+/* Kartu proyek menumpuk saat digulir, hanya bila layarnya cukup besar */
+.pcard { transform-origin: 50% 0; }
+@media (min-width: 64rem) and (min-height: 42rem) {
+  .pstack { position: sticky; top: calc(5.5rem + var(--n) * 1rem); }
+  .pcard { min-height: min(38rem, 76svh); }
+}
+
+/* Di footer gelap, aksennya dibuat lebih muda dan nama besarnya memakai gradasi terang. */
+.footer-panel { --color-accent: #8b8ef5; }
+.footer-panel .night-text > [data-letter] { background-image: linear-gradient(170deg, #e4e5f8, #7f82ea 85%); }
+/* Nama besar di footer, terpotong di tepi bawah */
+.bigname {
+  display: flex;
+  flex: none;
+  height: 0.8em;
+  margin-left: -0.05em;
+  font-family: var(--font-serif);
+  font-size: clamp(6rem, 10vw, 10.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-navy);
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a.night { transition: background-position 0.5s var(--ease-soft), box-shadow 0.2s; }
+  .navbar { transition: max-width 0.55s var(--ease-soft), height 0.55s var(--ease-soft), padding 0.55s var(--ease-soft), border-radius 0.55s var(--ease-soft), translate 0.55s var(--ease-soft), background-color 0.35s, border-color 0.35s, box-shadow 0.35s; }
+}
+
+/* Pengalaman. Layar kecil: tiap detail terbuka di bawah barisnya. Layar lebar: daftar kiri, panel gelap kanan. */
+.xp { position: relative; display: grid; gap: 0.5rem; }
+.xp-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.3rem;
+  min-height: 44px;
+  padding: 1.25rem 1.5rem 1.25rem 3.25rem;
+  border: 1px solid transparent;
+  border-radius: 1.25rem;
+  text-align: left;
+  transition: background-color 0.3s, border-color 0.3s;
+}
+.xp-row:active { opacity: 0.8; }
+.xp-row[aria-expanded='true'] { background: var(--card); border-color: var(--rule); }
+.xp-role { font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.15; color: var(--soft); transition: color 0.3s; }
+.xp-row:hover .xp-role, .xp-row[aria-expanded='true'] .xp-role { color: var(--fg); }
+/* Titik di garis waktu. Yang terbuka terisi gradasi nightfall. */
+.xp-dot {
+  position: absolute;
+  top: 1.6rem;
+  left: 1.5rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid #7a8499;
+  border-radius: 999px;
+  background: var(--bg);
+  transition: background 0.3s, border-color 0.3s, scale 0.3s var(--ease-soft);
+}
+.xp-row:hover .xp-dot { border-color: var(--grad-from); }
+.xp-row[aria-expanded='true'] .xp-dot { border-color: transparent; background: linear-gradient(135deg, var(--grad-from), var(--grad-to)); scale: 1.25; }
+.xp-panel { overflow: hidden; }
+.xp-card { display: flex; flex-direction: column; padding: clamp(1.75rem, 3.5vw, 3rem); border-radius: 1.75rem; color: var(--fg); }
+.xp-point { position: relative; padding-left: 1.6rem; color: var(--soft); }
+.xp-point::before { content: ''; position: absolute; top: 0.72em; left: 0; width: 0.8rem; height: 2px; border-radius: 2px; background: #8b8ef5; }
+.xp-rail, .xp-glide { display: none; }
+
+@media (min-width: 64rem) {
+  .xp {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(var(--rows), auto) 1fr;
+    column-gap: clamp(2rem, 4vw, 4.5rem);
+    row-gap: 0.25rem;
+    align-items: start;
+  }
+  .xp-row { grid-column: 1; grid-row: var(--row); width: 100%; padding-block: 1rem; }
+  .xp-dot { top: 1.35rem; }
+  /* Sorotan putih yang meluncur ke baris terpilih menggantikan latar baris. */
+  .xp-row[aria-expanded='true'] { background: transparent; border-color: transparent; }
+  /* Panel berada di tengah tinggi daftar, jadi baris atas dan bawah sama dekatnya. */
+  .xp-panel { grid-column: 2; grid-row: 1 / -1; align-self: center; overflow: visible; }
+  .xp-card { min-height: 24rem; }
+  .xp-glide, .xp-rail { display: block; position: absolute; grid-column: 1; grid-row: 1 / -1; top: 0; }
+  .xp-glide { left: 0; border: 1px solid var(--rule); border-radius: 1.25rem; background: var(--card); box-shadow: 0 18px 40px -28px rgb(10 12 18 / 0.45); }
+  .xp-rail { z-index: 1; left: calc(1.5rem + 0.375rem - 1px); width: 2px; border-radius: 2px; background: var(--color-line); pointer-events: none; }
+  .xp-fill { display: block; height: 100%; border-radius: inherit; background: linear-gradient(var(--grad-from), var(--grad-to)); transform-origin: top; transform: scaleY(0); }
+}
+
+/* Poin di kartu Tentang saya */
+.note-point { position: relative; padding-left: 1.4rem; font-size: 1.125rem; font-weight: 500; }
+.note-point::before { content: ''; position: absolute; top: 0.72em; left: 0; width: 0.7rem; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--grad-from), var(--grad-to)); }
+
+/* Sampul proyek: nama proyek dengan huruf judul beranda, selama belum ada tangkapan layar. */
+.sampul-title {
+  font-family: 'Judul', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.05;
+  padding-inline: 0.1em;
+  color: transparent;
+  background: linear-gradient(180deg, #50559c 16%, #282b52 52%, var(--grad-to) 88%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  text-wrap: balance;
+}
+@media (forced-colors: active) { .sampul-title { background: none; color: CanvasText; } }
