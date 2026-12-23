@@ -74,7 +74,7 @@ export const content = {
   // Pengalaman, urut dari yang terbaru.
   experience: [
     {
-      period: '2026 to now',
+      period: '2026 - now',
       role: 'Member and Technology Development intern',
       place: 'Himpunan Mahasiswa Teknik Informatika (HMIF ITB)',
       summary: 'As an intern in the Technology Development division, I work as a project manager.',
@@ -89,7 +89,7 @@ export const content = {
       points: ['Studied the OTO Finance case and shaped OTO GOAL as our answer.'],
     },
     {
-      period: '2025 to now',
+      period: '2025 - now',
       role: 'Member and IT Agency intern',
       place: 'Techno Entrepreneur Club (TEC ITB)',
       summary: 'I joined the TEC IT Agency, the team that builds digital products for TEC and its members.',
@@ -101,7 +101,7 @@ export const content = {
       tags: ['TypeScript', 'Figma', 'GitHub'],
     },
     {
-      period: '2025 to 2026',
+      period: '2025 - 2026',
       role: 'Head of Internal Relations',
       place: 'STEI-K ITB Class of 2025 Board',
       summary: 'Led the team that keeps students in our year close and connected.',
@@ -111,7 +111,7 @@ export const content = {
       ],
     },
     {
-      period: '2024 to 2025',
+      period: '2024 - 2025',
       role: 'Project Officer, Bakti Sosial in TeSIS',
       place: 'Kemasyarakatan SMAN 8 Jakarta',
       summary: 'Led the community service program at TeSIS, the main research and community service event of SMAN 8 Jakarta.',

@@ -22,11 +22,11 @@ The site introduces who I am, what I have done, and what I can build, all on one
 
 ## Experience
 
-- **Member and Technology Development intern**, HMIF ITB (2026 to now)
+- **Member and Technology Development intern**, Himpunan Mahasiswa Teknik Informatika (HMIF ITB) (2026 - now)
 - **Top 10 Finalist**, International Business Case Competition Brand UI, FIA UI (2026)
-- **Member and IT Agency intern**, Techno Entrepreneur Club (TEC) ITB (2025 to now)
-- **Head of Internal Relations**, STEI-K ITB Class of 2025 Board (2025 to 2026)
-- **Project Officer, TeSIS Community Service**, Community Service Club, SMAN 8 Jakarta (2024 to 2025)
+- **Member and IT Agency intern**, Techno Entrepreneur Club (TEC ITB) (2025 - now)
+- **Head of Internal Relations**, STEI-K ITB Class of 2025 Board (2025 - 2026)
+- **Project Officer, Bakti Sosial in TeSIS**, Kemasyarakatan SMAN 8 Jakarta (2024 - 2025)
 
 ## Projects
 
